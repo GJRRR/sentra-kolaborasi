@@ -9,6 +9,7 @@ REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
 REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
 r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, decode_responses=True)
 
+
 @app.route("/")
 def index():
     return jsonify(
@@ -18,6 +19,7 @@ def index():
         time=datetime.datetime.now().isoformat(timespec="seconds"),
     )
 
+
 @app.route("/health")
 def health():
     try:
@@ -26,10 +28,12 @@ def health():
     except Exception as exc:
         return jsonify(status="degraded", redis=str(exc)), 503
 
+
 @app.route("/kunjungan")
 def kunjungan():
     total = r.incr("sentra:kunjungan")
     return jsonify(kunjungan=total)
+
 
 if __name__ == "__main__":
     app.run(

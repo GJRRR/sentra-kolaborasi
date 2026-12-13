@@ -31,7 +31,7 @@ jobs:
         run: flake8 src/ tests/
 
       - name: Jalankan Pytest
-        run: pytest -v
+        run: python -m pytest -v
 
   docker-build-check:
     name: Verifikasi Docker Build
