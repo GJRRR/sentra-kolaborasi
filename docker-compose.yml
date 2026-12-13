@@ -1,0 +1,38 @@
+services:
+  web:
+    build: .
+    image: sentra:1.1.0
+    ports:
+      - "${WEB_PORT:-8080}:5000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "5000"
+      BUILD_ID: "${BUILD_ID:-compose-dev}"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - sentra-net
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - sentra-net
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+
+networks:
+  sentra-net:
